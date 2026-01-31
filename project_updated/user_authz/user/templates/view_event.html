@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Event Details{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 30px auto;">
+    <div class="card">
+        <h2>Event Details</h2>
+        
+        <table>
+            <tr>
+                <th style="width: 30%;">Event Type</th>
+                <td>{{ event.get_event_type_display }}</td>
+            </tr>
+            {% if event.event_style %}
+            <tr>
+                <th>Event Style</th>
+                <td>
+                    {% if event.event_type == 'birthday' %}
+                        {% if event.event_style == 'kids_party' %}Kids Birthday Party
+                        {% elif event.event_style == 'teenage_bash' %}Teenage Birthday Bash
+                        {% elif event.event_style == 'adult_celebration' %}Adult Birthday Celebration
+                        {% elif event.event_style == 'surprise_party' %}Surprise Birthday Party
+                        {% elif event.event_style == 'garden_party' %}Garden Birthday Party
+                        {% elif event.event_style == 'themed_party' %}Themed Birthday Party
+                        {% else %}{{ event.event_style }}
+                        {% endif %}
+                    {% elif event.event_type == 'marriage' %}
+                        {% if event.event_style == 'traditional' %}Traditional Wedding Ceremony
+                        {% elif event.event_style == 'destination' %}Destination Wedding
+                        {% elif event.event_style == 'garden' %}Garden Wedding
+                        {% elif event.event_style == 'modern' %}Modern Contemporary Wedding
+                        {% elif event.event_style == 'palace' %}Royal Palace Wedding
+                        {% elif event.event_style == 'intimate' %}Intimate Wedding Ceremony
+                        {% else %}{{ event.event_style }}
+                        {% endif %}
+                    {% elif event.event_type == 'sangeet' %}
+                        {% if event.event_style == 'traditional' %}Traditional Sangeet Ceremony
+                        {% elif event.event_style == 'dj_night' %}DJ Night Sangeet
+                        {% elif event.event_style == 'choreographed' %}Choreographed Dance Performance
+                        {% elif event.event_style == 'live_music' %}Live Music Sangeet
+                        {% elif event.event_style == 'themed' %}Theme-Based Sangeet
+                        {% elif event.event_style == 'outdoor' %}Outdoor Sangeet Celebration
+                        {% else %}{{ event.event_style }}
+                        {% endif %}
+                    {% else %}
+                        {{ event.event_style }}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endif %}
+            <tr>
+                <th>Venue</th>
+                <td>{{ event.venue }}</td>
+            </tr>
+            <tr>
+                <th>Event Date</th>
+                <td>{{ event.event_date }}</td>
+            </tr>
+            <tr>
+                <th>Status</th>
+                <td>
+                    <span class="badge badge-{{ event.status }}">{{ event.get_status_display }}</span>
+                </td>
+            </tr>
+            <tr>
+                <th>Description</th>
+                <td>{{ event.description }}</td>
+            </tr>
+            <tr>
+                <th>Booked On</th>
+                <td>{{ event.created_at|date:"F d, Y H:i" }}</td>
+            </tr>
+        </table>
+        
+        <div style="margin-top: 30px;">
+            <a href="{% url 'customer_home' %}" class="btn btn-primary">← Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Event{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 30px auto;">
+    <div class="card">
+        <h2>Book Your Event </h2>
+        <p style="color: #666; margin-bottom: 30px;">Fill in the details below to book your event</p>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Event Type *</label>
+                {{ event_form.event_type }}
+                {% if event_form.event_type.errors %}
+                    <div style="color: #dc3545; font-size: 14px; margin-top: 5px;">
+                        {{ event_form.event_type.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group" id="style-group" style="display: none;">
+                <label id="style-label">Event Style *</label>
+                <select name="event_style" id="event_style" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px;">
+                    <option value="">-- Select Style --</option>
+                </select>
+                {% if event_form.event_style.errors %}
+                    <div style="color: #dc3545; font-size: 14px; margin-top: 5px;">
+                        {{ event_form.event_style.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label>Venue Location *</label>
+                {{ event_form.venue }}
+                {% if event_form.venue.errors %}
+                    <div style="color: #dc3545; font-size: 14px; margin-top: 5px;">
+                        {{ event_form.venue.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label>Event Date *</label>
+                {{ event_form.event_date }}
+                {% if event_form.event_date.errors %}
+                    <div style="color: #dc3545; font-size: 14px; margin-top: 5px;">
+                        {{ event_form.event_date.errors.0 }}
+                    </div>
+                {% endif %}
+                <small style="color: #666; display: block; margin-top: 5px;">Please select a future date</small>
+            </div>
+            
+            <div class="form-group">
+                <label>Event Description *</label>
+                {{ event_form.description }}
+                {% if event_form.description.errors %}
+                    <div style="color: #dc3545; font-size: 14px; margin-top: 5px;">
+                        {{ event_form.description.errors.0 }}
+                    </div>
+                {% endif %}
+                <small style="color: #666;">Tell us how you want to organize your event</small>
+            </div>
+            
+            <div class="flex">
+                <button type="submit" class="btn btn-success">Book Event</button>
+                <a href="{% url 'customer_home' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const eventStyles = {
+        'birthday': [
+            {value: 'kids_party', text: 'Kids Birthday Party'},
+            {value: 'teenage_bash', text: 'Teenage Birthday Bash'},
+            {value: 'adult_celebration', text: 'Adult Birthday Celebration'},
+            {value: 'surprise_party', text: 'Surprise Birthday Party'},
+            {value: 'garden_party', text: 'Garden Birthday Party'},
+            {value: 'themed_party', text: 'Themed Birthday Party'}
+        ],
+        'marriage': [
+            {value: 'traditional', text: 'Traditional Wedding Ceremony'},
+            {value: 'destination', text: 'Destination Wedding'},
+            {value: 'garden', text: 'Garden Wedding'},
+            {value: 'modern', text: 'Modern Contemporary Wedding'},
+            {value: 'palace', text: 'Royal Palace Wedding'},
+            {value: 'intimate', text: 'Intimate Wedding Ceremony'}
+        ],
+        'sangeet': [
+            {value: 'traditional', text: 'Traditional Sangeet Ceremony'},
+            {value: 'dj_night', text: 'DJ Night Sangeet'},
+            {value: 'choreographed', text: 'Choreographed Dance Performance'},
+            {value: 'live_music', text: 'Live Music Sangeet'},
+            {value: 'themed', text: 'Theme-Based Sangeet'},
+            {value: 'outdoor', text: 'Outdoor Sangeet Celebration'}
+        ],
+        'other': []
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const eventTypeSelect = document.getElementById('event_type');
+        const eventStyleSelect = document.getElementById('event_style');
+        const styleGroup = document.getElementById('style-group');
+        const styleLabel = document.getElementById('style-label');
+        const dateInput = document.querySelector('input[type="date"]');
+        
+       
+        eventTypeSelect.addEventListener('change', function() {
+            const selectedType = this.value;
+            
+          
+            eventStyleSelect.innerHTML = '<option value="">-- Select Style --</option>';
+            
+            if (selectedType && eventStyles[selectedType] && eventStyles[selectedType].length > 0) {
+                
+                styleGroup.style.display = 'block';
+
+                if (selectedType === 'birthday') {
+                    styleLabel.textContent = 'Birthday Style *';
+                } else if (selectedType === 'marriage') {
+                    styleLabel.textContent = 'Wedding Style *';
+                } else if (selectedType === 'sangeet') {
+                    styleLabel.textContent = 'Sangeet Style *';
+                }
+                
+                eventStyles[selectedType].forEach(function(style) {
+                    const option = document.createElement('option');
+                    option.value = style.value;
+                    option.textContent = style.text;
+                    eventStyleSelect.appendChild(option);
+                });
+            } else {
+                styleGroup.style.display = 'none';
+            }
+        });
+        
+    
+        if (eventTypeSelect.value) {
+            eventTypeSelect.dispatchEvent(new Event('change'));
+        }
+        
+        if (dateInput) {
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.setAttribute('min', today);
+            
+            dateInput.addEventListener('change', function() {
+                const selectedDate = new Date(this.value);
+                const currentDate = new Date();
+                currentDate.setHours(0, 0, 0, 0);
+                
+                if (selectedDate < currentDate) {
+                    alert(' Event date cannot be in the past! Please select a future date.');
+                    this.value = '';
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

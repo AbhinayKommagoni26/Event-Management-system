@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Dashboard{% endblock %}
+
+{% block content %}
+<div style="margin-top: 30px;">
+    <div class="flex-between" style="margin-bottom: 30px;">
+        <h2 class="text-white" style="color: black;">Welcome, {{ user.username }} </h2>
+        <a href="{% url 'logout' %}" class="btn btn-danger">Logout</a>
+    </div>
+    
+    <div class="card">
+        <div class="flex-between">
+            <h3>My Events</h3>
+            <a href="{% url 'book_event' %}" class="btn btn-success">+ Book New Event</a>
+        </div>
+    </div>
+
+    {% if events %}
+        <div class="grid grid-2">
+            {% for event in events %}
+                <div class="card">
+                    <h3 style="color: #ca9aec;">{{ event.get_event_type_display }}</h3>
+                    
+                    {% if event.event_style %}
+                    <p style="margin-top: 10px;">
+                        <strong>Style:</strong> 
+                        {% if event.event_type == 'birthday' %}
+                            {% if event.event_style == 'kids_party' %}Kids Party
+                            {% elif event.event_style == 'teenage_bash' %}Teenage Bash
+                            {% elif event.event_style == 'adult_celebration' %}Adult Celebration
+                            {% elif event.event_style == 'surprise_party' %}Surprise Party
+                            {% elif event.event_style == 'garden_party' %}Garden Party
+                            {% elif event.event_style == 'themed_party' %}Themed Party
+                            {% else %}{{ event.event_style }}
+                            {% endif %}
+                        {% elif event.event_type == 'marriage' %}
+                            {% if event.event_style == 'traditional' %}Traditional
+                            {% elif event.event_style == 'destination' %}Destination
+                            {% elif event.event_style == 'garden' %}Garden
+                            {% elif event.event_style == 'modern' %}Modern
+                            {% elif event.event_style == 'palace' %}Palace
+                            {% elif event.event_style == 'intimate' %}Intimate
+                            {% else %}{{ event.event_style }}
+                            {% endif %}
+                        {% elif event.event_type == 'sangeet' %}
+                            {% if event.event_style == 'traditional' %}Traditional
+                            {% elif event.event_style == 'dj_night' %}DJ Night
+                            {% elif event.event_style == 'choreographed' %}Choreographed
+                            {% elif event.event_style == 'live_music' %}Live Music
+                            {% elif event.event_style == 'themed' %}Themed
+                            {% elif event.event_style == 'outdoor' %}Outdoor
+                            {% else %}{{ event.event_style }}
+                            {% endif %}
+                        {% else %}
+                            {{ event.event_style }}
+                        {% endif %}
+                    </p>
+                    {% endif %}
+                    
+                    <p><strong>Venue:</strong> {{ event.venue }}</p>
+                    <p><strong>Date:</strong> {{ event.event_date }}</p>
+                    <p>
+                        <strong>Status:</strong> 
+                        <span class="badge badge-{{ event.status }}">{{ event.get_status_display }}</span>
+                    </p>
+                    <div class="flex" style="margin-top: 20px;">
+                        <a href="{% url 'view_event' event.event_id %}" class="btn btn-primary">View Details</a>
+                        <a href="{% url 'delete_event' event.event_id %}" class="btn btn-danger">Delete</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card" style="text-align: center; padding: 60px;">
+            <h3>No Events Yet!</h3>
+            <p style="color: #666; margin: 20px 0;">Start by booking your first event</p>
+            <a href="{% url 'book_event' %}" class="btn btn-success">Book Event</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
